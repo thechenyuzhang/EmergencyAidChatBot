@@ -8,3 +8,8 @@ venv/
 .env.local
 node_modules/
 *.tsbuildinfo
+
+# Keep per-environment credentials local
+.env.*
+!.env.example
+!.env.sample

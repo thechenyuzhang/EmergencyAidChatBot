@@ -56,7 +56,7 @@ app.listen(app.get('port'), function() {
       }
       if (event.postback) {
         let text = JSON.stringify(event.postback)
-        sendTextMessage(sender, "Postback received: "+text.substring(0, 200), token)
+        sendTextMessage(sender, "Postback received: "+text.substring(0, 200))
         continue
       }
     }
@@ -66,23 +66,23 @@ app.listen(app.get('port'), function() {
 
 
 
-function sendTextMessage(sender, text) {
-    let messageData = { text:text }
+function sendReply(sender, message) {
     request({
         url: 'https://graph.facebook.com/v2.6/me/messages',
-        qs: {access_token:token},
+        headers: { Authorization: 'Bearer ' + token },
         method: 'POST',
-        json: {
-            recipient: {id:sender},
-            message: messageData,
-        }
-    }, function(error, response, body) {
-        if (error) {
-            console.log('Error sending messages: ', error)
-        } else if (response.body.error) {
-            console.log('Error: ', response.body.error)
+        json: { recipient: { id: sender }, message }
+    }, function (error, response, body) {
+        // The request and the provider's error object can both include credentials.
+        if (error || !response || response.statusCode >= 400 || (body && body.error)) {
+            console.error('Messenger delivery failed')
         }
     })
+}
+
+function sendTextMessage(sender, text) {
+    let messageData = { text:text }
+    sendReply(sender, messageData)
 }
 
 function BleedingMessage(sender) {
@@ -154,21 +154,7 @@ function BleedingMessage(sender) {
 
 
     }
-    request({
-        url: 'https://graph.facebook.com/v2.6/me/messages',
-        qs: {access_token:token},
-        method: 'POST',
-        json: {
-            recipient: {id:sender},
-            message: messageData,
-        }
-    }, function(error, response, body) {
-        if (error) {
-            console.log('Error sending messages: ', error)
-        } else if (response.body.error) {
-            console.log('Error: ', response.body.error)
-        }
-    })
+    sendReply(sender, messageData)
 }
 
 function BeeStingMessage(sender) {
@@ -240,19 +226,5 @@ function BeeStingMessage(sender) {
 
 
     }
-    request({
-        url: 'https://graph.facebook.com/v2.6/me/messages',
-        qs: {access_token:token},
-        method: 'POST',
-        json: {
-            recipient: {id:sender},
-            message: messageData,
-        }
-    }, function(error, response, body) {
-        if (error) {
-            console.log('Error sending messages: ', error)
-        } else if (response.body.error) {
-            console.log('Error: ', response.body.error)
-        }
-    })
+    sendReply(sender, messageData)
 }
