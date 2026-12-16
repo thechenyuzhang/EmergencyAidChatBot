@@ -1,9 +1,19 @@
-ArchHack Hackathon 2016 Project. Team: Charlie Chenyu Zhang; Yashasvi Rana; Muhammad Tahsin Sharif; Haonan Song.
+# Emergency Aid Chatbot • ArchHack 2016 archive
 
-Our team tackled a problem that, sometimes, when an emergency (e.g. cutting, bee sting) occurs, people may not have enough time to use a normal "Google Search" and browse several pages until they find the emergency treatments for those situations. People, instead, need a piece of clear and straight forward software which can enable them react on those situations right away. Introducing "Emergency Aid ChatBot", your personal emergency aid consultant online. By simply tying keywords to the ChatBot Interface, the Bot itself will provide users step by step instructions so that they can follow and react on the spot.
+This team prototype explored how a messaging interface could route a keyword to a stored answer. Built by Chenyu Zhang, Yashasvi Rana, Muhammad Tahsin Sharif and Haonan Song.
 
-Upcoming features: 
-"CALL 911", enable users to dial 911 from the conversational user interface;
-"Image Detection", if people are not sure what key words to type into the ChatBot, they can simply take a picture of the wound. Emergency Aid ChatBot will analyze the photo and provide users the best treatment based on Machine Learning algorithm. 
-"Speak it out", users can listen the instructions instead of reading them.
-"Voice control", instead of tying to the Bot, user can use their voices to control the Bot.
+## How it works
+
+Read [the webhook](index.js) for request routing and [the speech experiment](Speaking_Testing_index.js) for a separate interaction path. Despite its extension, `injuries.json` contains a JavaScript variable declaration. The historical content is unverified and unsuitable for emergency or medical use.
+
+The handler now expects `MESSENGER_PAGE_TOKEN` and `MESSENGER_VERIFY_TOKEN` in the process environment. Keep them out of source control and retire any previously committed credentials. The syntax check below does not start a listener or send messages.
+
+## Offline check
+
+```sh
+node --check index.js
+```
+
+## Results and limits
+
+The webhook parses locally. Its handler returns immediately after sending the verification challenge. No Messenger call, clinical evaluation or emergency response was performed. This archive is for studying the interface and code structure only.

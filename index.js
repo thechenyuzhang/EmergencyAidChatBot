@@ -3,6 +3,11 @@
 const express = require('express')
 const bodyParser = require('body-parser')
 const request = require('request')
+const token = process.env.MESSENGER_PAGE_TOKEN
+const verification = process.env.MESSENGER_VERIFY_TOKEN
+if (!token || !verification) {
+    throw new Error('Set MESSENGER_PAGE_TOKEN and MESSENGER_VERIFY_TOKEN before starting the webhook')
+}
 const app = express()
 
 app.set('port', (process.env.PORT || 5000))
@@ -20,10 +25,10 @@ app.get('/', function (req, res) {
 
 // for Facebook verification
 app.get('/webhook/', function (req, res) {
-    if (req.query['hub.verify_token'] === 'REDACTED_WEBHOOK_VERIFICATION_VALUE') {
-        res.send(req.query['hub.challenge'])
+    if (req.query['hub.verify_token'] === verification) {
+        return res.send(req.query['hub.challenge'])
     }
-    res.send('Error, wrong token')
+    return res.status(403).send('Verification failed')
 })
 
 // Spin up the server
@@ -58,7 +63,7 @@ app.listen(app.get('port'), function() {
     res.sendStatus(200)
   })
 
-const token = "REDACTED_MESSENGER_PAGE_TOKEN"
+
 
 
 function sendTextMessage(sender, text) {
