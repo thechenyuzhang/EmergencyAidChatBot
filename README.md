@@ -1,26 +1,35 @@
 # Emergency Aid Chatbot · ArchHack 2016 archive
 
-> **Historical prototype.** The stored material is unverified and unsuitable for real emergencies or medical decisions. This repository is intended for offline study of a messaging interface.
+> **Historical software prototype only.** The stored material is unverified and unsuitable for emergencies or medical decisions. Study the messaging interface offline.
 
-Built by Chenyu Zhang, Yashasvi Rana, Muhammad Tahsin Sharif and Haonan Song. The team explored how a short message could select a prepared response when a user might have little time to navigate a menu.
+Chenyu Zhang, Yashasvi Rana, Muhammad Tahsin Sharif and Haonan Song built this project to explore how little typing a conversational menu might require. One detail shaped how I think about time-sensitive interfaces. A keyword can shorten a valid interaction while making a near miss harder to recover from.
 
-## Trace one message without sending it
+## What happens to a message?
 
-For a fictional input such as `demo`, follow the text branch in [the webhook](index.js). An unrecognized keyword reaches the fallback message. The handler constructs a reply for the sender and acknowledges the incoming event. This is a fixed routing example. The separate [speech experiment](Speaking_Testing_index.js) explores a different interaction path.
+[The webhook](index.js#L41-L65) compares the incoming text with two fixed phrases. The comparisons are exact, so a case change or trailing space can send an otherwise recognizable phrase to the fallback.
 
-The historical `injuries.json` contains a JavaScript declaration despite its filename. Treat it as source material rather than a standalone JSON document.
+| Input or event | Observable behavior |
+|---|---|
+| Fictional text `demo` | Selects the fallback reply for the sender |
+| Either recognized phrase | Calls the corresponding prepared response |
+| Provider rejects the outgoing request | Logs a generic delivery failure |
 
-## Offline checks
+The incoming handler acknowledges receipt independently of delivery. A successful HTTP acknowledgment cannot tell us that the sender saw the reply.
+
+[The offline harness](check-webhook.js) replaces the server and network dependencies. It covers missing configuration, accepted and rejected verification challenges, all three text paths and redacted failure logs. No messages were sent. No clinical evaluation was performed.
+
+<details>
+<summary>Offline checks and integration boundaries</summary>
+
+Use Node 18 or newer. The checks need no Messenger account.
 
 ```sh
 node --check index.js
 node check-webhook.js
 ```
 
-Use Node 18 or newer. The first command checks syntax. The second uses temporary in-memory test values and replaces the server and network dependencies. It checks missing configuration, accepted and rejected verification challenges, and that transport errors do not expose credentials in the application log. Neither command needs a Messenger account.
+The harness creates temporary credentials in memory. The archived integration reads `MESSENGER_PAGE_TOKEN` and `MESSENGER_VERIFY_TOKEN` from the environment. Keep both out of version control and retire previously exposed credentials. The reply helper sends authorization in a header. A verification challenge alone cannot authenticate incoming message bodies. The legacy endpoint and dependencies remain unverified for live use.
 
-## Archive boundaries
+[The speech experiment](Speaking_Testing_index.js) is separate. The historical `injuries.json` file contains a JavaScript declaration despite its filename.
 
-The shared reply helper sends the page token in an authorization header and reports failures without logging provider responses. The integration requires `MESSENGER_PAGE_TOKEN` and `MESSENGER_VERIFY_TOKEN` from the environment. Keep both out of version control. Retire any credentials that previously appeared in source, even after the file changes. A webhook verification challenge alone does not authenticate incoming message bodies. The legacy endpoint and dependencies have not been validated for live use.
-
-No messages were sent, and the project has no clinical evaluation.
+</details>
